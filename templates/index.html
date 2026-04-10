@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next-Gen Cyber Forensics</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #10b981;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .header h1 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        /* Upload Section */
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #f1f5f9;
+        }
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+        .btn {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+        /* Stepper */
+        .stepper {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .step-item {
+            position: relative;
+            padding-left: 3rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+        .step-item:last-child { margin-bottom: 0; }
+        .step-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 2px solid #cbd5e1;
+            z-index: 1;
+            transition: all 0.3s;
+        }
+        .step-item::after {
+            content: '';
+            position: absolute;
+            left: 0.7rem;
+            top: 1.7rem;
+            bottom: -1.7rem;
+            width: 2px;
+            background: #cbd5e1;
+        }
+        .step-item:last-child::after { display: none; }
+
+        /* Step States */
+        .step-item.active { opacity: 1; font-weight: 600; }
+        .step-item.active::before {
+            background: var(--bg);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px #dbeafe;
+        }
+        .step-item.completed { opacity: 1; color: var(--success); }
+        .step-item.completed::before {
+            background: var(--success);
+            border-color: var(--success);
+            content: '✓';
+            color: white;
+            text-align: center;
+            line-height: 1.4rem;
+            font-size: 0.9rem;
+        }
+
+        /* Results */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .viz-img {
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+        .file-link {
+            display: block;
+            padding: 1rem;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            text-decoration: none;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+            transition: all 0.2s;
+        }
+        .file-link:hover {
+            background: white;
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🛡️ Next-Gen Cyber Forensics</h1>
+        <p>AI-Driven Agentic Investigation Framework</p>
+    </div>
+
+    <!-- Upload Card -->
+    <div class="card" id="uploadCard">
+        <h2>Start Investigation</h2>
+        <div class="upload-area">
+            <input type="file" id="fileInput" hidden>
+            <label for="fileInput" class="btn">Select Log File</label>
+            <p id="fileName" style="margin-top: 1rem; color: #64748b;">No file selected</p>
+            <button id="startBtn" class="btn hidden" onclick="startAnalysis()">Run Analysis Agents</button>
+        </div>
+    </div>
+
+    <!-- Progress Card -->
+    <div class="card hidden" id="progressCard">
+        <h2>Agent Activity Log</h2>
+        <ul class="stepper">
+            <li class="step-item" id="s1">1. Ingestion Agent (Chain of Custody)</li>
+            <li class="step-item" id="s2">2. Ingestion Agent (Log Classification)</li>
+            <li class="step-item" id="s3">3. Ingestion Agent (Universal Parsing)</li>
+            <li class="step-item" id="s4">4. Detective Agent (Feature Engineering)</li>
+            <li class="step-item" id="s5">5. Detective Agent (Signature Scan)</li>
+            <li class="step-item" id="s6">6. Detective Agent (Behavioral Analysis)</li>
+            <li class="step-item" id="s7">7. Forensics Agent (Anomaly Detection)</li>
+            <li class="step-item" id="s8">8. Forensics Agent (Data Prep)</li>
+            <li class="step-item" id="s9">9. Ingestion Agent (Data Wrangling)</li>
+            <li class="step-item" id="s10">10. Archival Agent (Database)</li>
+            <li class="step-item" id="s11">11. Reporting Agent (Visualizations)</li>
+            <li class="step-item" id="s12">12. Reporting Agent (PDF Generation)</li>
+            <li class="step-item" id="s13">13. Forensics Agent (Dataset Balancing)</li>
+            <li class="step-item" id="s14">14. Forensics Agent (XAI Training)</li>
+        </ul>
+    </div>
+
+    <!-- Results Card -->
+    <div class="card hidden" id="resultsCard">
+        <h2>Investigation Results</h2>
+
+        <h3>Visual Intelligence</h3>
+        <div class="grid" id="vizContainer"></div>
+
+        <h3 style="margin-top: 2rem;">Forensic Artifacts</h3>
+        <div id="filesContainer"></div>
+
+        <div style="text-align: center; margin-top: 2rem;">
+            <button class="btn" onclick="location.reload()">New Investigation</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const fileInput = document.getElementById('fileInput');
+    const startBtn = document.getElementById('startBtn');
+    const fileName = document.getElementById('fileName');
+
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            fileName.textContent = e.target.files[0].name;
+            startBtn.classList.remove('hidden');
+        }
+    });
+
+    function startAnalysis() {
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        // UI Updates
+        document.getElementById('uploadCard').classList.add('hidden');
+        document.getElementById('progressCard').classList.remove('hidden');
+
+        // Send File
+        const formData = new FormData();
+        formData.append('file', file);
+
+        fetch('/analyze', {
+            method: 'POST',
+            body: formData
+        });
+
+        // Listen for Progress
+        const evtSource = new EventSource('/progress');
+
+        evtSource.onmessage = function(e) {
+            const data = JSON.parse(e.data);
+            const currentStep = data.step;
+
+            // Update Stepper
+            for (let i = 1; i <= 14; i++) {
+                const el = document.getElementById(`s${i}`);
+                if (i < currentStep) {
+                    el.className = 'step-item completed';
+                } else if (i === currentStep) {
+                    el.className = 'step-item active';
+                } else {
+                    el.className = 'step-item';
+                }
+            }
+
+            // Check for Completion
+            if (currentStep === 14 && data.message.includes("Complete")) {
+                evtSource.close();
+                setTimeout(loadResults, 1000);
+            }
+        };
+    }
+
+    function loadResults() {
+        fetch('/results')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('progressCard').classList.add('hidden');
+                document.getElementById('resultsCard').classList.remove('hidden');
+
+                const vizDiv = document.getElementById('vizContainer');
+                const filesDiv = document.getElementById('filesContainer');
+
+                // Add Images
+                data.images.forEach(img => {
+                    vizDiv.innerHTML += `<img src="/image/${img}" class="viz-img" alt="Analysis Chart">`;
+                });
+
+                // Add Files
+                data.files.forEach(file => {
+                    const icon = file.endsWith('.pdf') ? '📄' : (file.endsWith('.db') ? '🗄️' : '📊');
+                    filesDiv.innerHTML += `
+                        <a href="/download/${file}" class="file-link" target="_blank">
+                            ${icon} ${file}
+                        </a>`;
+                });
+            });
+    }
+</script>
+
+</body>
+</html>
